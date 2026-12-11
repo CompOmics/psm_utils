@@ -115,9 +115,11 @@ class FragPipeReader(ReaderBase, ABC):
         sequence: list[tuple[str, list[MassModification]]] = [(aa, []) for aa in peptide]
         n_term: list[MassModification] = []
         c_term: list[MassModification] = []
+        # pyteomics 5 compares the charge state with 0, so it must be a number, not the column's string
+        charge_state = int(charge) if charge else None
 
         if not modifications:
-            return to_proforma(sequence, n_term=n_term, c_term=c_term, charge_state=charge)
+            return to_proforma(sequence, n_term=n_term, c_term=c_term, charge_state=charge_state)
 
         for mod_entry in (e.strip() for e in modifications.split(",")):
             if not mod_entry:
@@ -150,7 +152,7 @@ class FragPipeReader(ReaderBase, ABC):
                     )
                 sequence[idx][1].append(MassModification(mass))
 
-        return to_proforma(sequence, n_term=n_term, c_term=c_term, charge_state=charge)
+        return to_proforma(sequence, n_term=n_term, c_term=c_term, charge_state=charge_state)
 
     @staticmethod
     def _parse_spectrum_id(spectrum: str) -> str:
