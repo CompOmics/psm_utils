@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Allow pyteomics 5 (`pyteomics >= 4, < 6, != 5.0.0`). pyteomics 5.0.1 fixed the parsing of modification names that are in neither UNIMOD nor PSI-MOD (#151). 5.0.0 stays excluded.
+
+### Fixed
+
+- `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
+
 ## [1.5.5] - 2026-06-05
 
 ### Fixed
