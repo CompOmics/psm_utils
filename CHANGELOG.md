@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `io.mzid`: Fix `AttributeError` when writing mzIdentML files (fixes #154).
 - `io.mzid`: Store cvParams without value, such as `collision-induced dissociation`, as `"true"` in `PSM.metadata`, instead of an empty string that was indistinguishable from an absent param (fixes #153).
 - `Peptidoform`: Ignore tags without mass, such as `INFO` tags and position labels (e.g., `#g1`), when calculating the theoretical mass and composition, instead of raising a `ModificationException`. Also correct the type annotations of the terminal, labile, and unlocalized modification properties, which can also hold mass modifications (fixes #137).
+- `PSMList`: Accept NumPy arrays and pandas Series in the type annotation of `__setitem__`, so that assignments such as `psm_list["retention_time"] = np.array(...)` pass type checking (fixes #144).
 
 ## [1.5.5] - 2026-06-05
 
