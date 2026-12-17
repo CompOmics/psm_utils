@@ -19,6 +19,17 @@ class TestPeptidoform:
             peptidoform = Peptidoform(test_case_in)
             assert len(peptidoform) == expected_out
 
+    def test__init__user_defined_modification_names(self):
+        """Names that are in neither UNIMOD nor PSI-MOD, such as MaxQuant's, are kept as given."""
+        test_cases = [
+            "AC[Cmm]DEK",
+            "ACM[Oxidation (M)]EK",
+            "[Acetyl (Protein N-term)]-ACDEK/2",
+        ]
+
+        for test_case_in in test_cases:
+            assert Peptidoform(test_case_in).proforma == test_case_in
+
     def test__eq__(self):
         test_cases = [
             ("ACDEFGHIK", "ACDEFGHIK", True),

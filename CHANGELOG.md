@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Allow pyteomics 5 (`pyteomics >= 4, < 6, != 5.0.0`). pyteomics 5.0.1 fixed the parsing of modification names that are in neither UNIMOD nor PSI-MOD (#151). 5.0.0 stays excluded.
+- Require psims 1.4 or newer. pyteomics 5.0.2 needs it to resolve ProForma modifications, but only declares it as an optional extra. With older psims, unresolvable modification names raised an `ImportError` instead of a `ModificationException`.
+- Drop support for Python 3.10, which reached end of life in October 2026. Python 3.11 or newer is now required. Python 3.14 and 3.15 are now tested.
+- `io.maxquant`: Map MaxQuant modification labels, such as `ox` and `Oxidation (M)`, to residue-specific PSI-MOD accessions, so that peptidoforms are valid ProForma with correct masses (fixes #138). Unmapped labels are kept as-is, with a warning. A warning now also reminds that MaxQuant does not write fixed modifications in modified sequences; add these with `PSMList.add_fixed_modifications` and `PSMList.apply_fixed_modifications`.
+
+### Fixed
+
+- `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
+- `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
+- `io.maxquant`: Fix parsing of modified sequences in which the same label occurs both at the N-terminus and on a residue.
+
 ## [1.5.5] - 2026-06-05
 
 ### Fixed

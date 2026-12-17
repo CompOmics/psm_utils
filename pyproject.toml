@@ -18,16 +18,16 @@ classifiers = [
     "Development Status :: 4 - Beta",
 ]
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "click >= 8, < 9",
     "lxml >= 4, < 7",
     "numpy >= 1.23, < 3",
     "pandas >= 1.5, < 4",
-    "psims >= 1, < 2",
+    "psims >= 1.4, < 2",
     "pyarrow >= 11",
     "pydantic >= 2, < 3",
-    "pyteomics >= 4, < 5",
+    "pyteomics >= 4, < 6, != 5.0.0",
     "rich >= 12, < 16",
     "sqlalchemy >= 2, < 3",
 ]
@@ -73,11 +73,11 @@ profile = "black"
 
 [tool.black]
 line-length = 99
-target-version = ['py310']
+target-version = ['py311']
 
 [tool.ruff]
 line-length = 99
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "PD", "D", "UP"]

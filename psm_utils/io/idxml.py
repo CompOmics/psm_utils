@@ -57,6 +57,12 @@ MOD_PATTERN = re.compile(r"\(((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*)\)")
 MOD_PATTERN_NTERM = re.compile(r"^\.\[((?:[^][]+|\[(?:[^][]+|\[[^][]*\])*\])*)\]")
 MOD_PATTERN_CTERM = re.compile(r"\.\[((?:[^][]+|\[(?:[^][]+|\[[^][]*\])*\])*)\]$")
 
+
+def _to_str(value: str | bytes) -> str:
+    """Return pyOpenMS string values as ``str``; pyOpenMS < 3.6 returns ``bytes``."""
+    return value.decode() if isinstance(value, bytes) else value
+
+
 # Extracted from the OpenMS PSMFeatureExtractor, which adds and manipulates features that will be given to percolator
 # https://github.com/OpenMS/OpenMS/blob/342f6524e76a2bab3dcb428ba2f4aa2d6bfe8483/src/topp/PSMFeatureExtractor.cpp
 RESCORING_FEATURE_LIST = [
@@ -170,7 +176,7 @@ class IdXMLReader(ReaderBase):
         idxml_file = oms.IdXMLFile()  # type: ignore
         # Ensure filename is a string, not a Path object
         filename_str: str = str(self.filename)
-        idxml_file.load(filename_str, protein_ids, peptide_ids)
+        idxml_file.load(filename_str, protein_ids, peptide_ids)  # type: ignore[attr-defined]
 
         if len(protein_ids) == 0:
             raise IdXMLReaderEmptyListException(
@@ -292,7 +298,7 @@ class IdXMLReader(ReaderBase):
             retention_time=peptide_id.getRT(),
             ion_mobility=self._get_ion_mobility(peptide_hit),
             protein_list=[
-                accession.decode() for accession in peptide_hit.extractProteinAccessionsSet()
+                _to_str(accession) for accession in peptide_hit.extractProteinAccessionsSet()
             ],
             rank=peptide_hit.getRank() + 1,  # 0-based to 1-based
             source="idXML",
@@ -319,7 +325,7 @@ class IdXMLReader(ReaderBase):
         if not protein_ids[0].metaValueExists(SPECTRA_DATA_KEY):
             return None
 
-        spectra_data = cast(list[bytes], protein_ids[0].getMetaValue(SPECTRA_DATA_KEY))
+        spectra_data = cast(list[str | bytes], protein_ids[0].getMetaValue(SPECTRA_DATA_KEY))
 
         # Determine index to use
         if peptide_id.metaValueExists(ID_MERGE_INDEX_KEY):
@@ -329,7 +335,7 @@ class IdXMLReader(ReaderBase):
 
         # Extract run path
         try:
-            run_path = Path(spectra_data[index].decode()).stem
+            run_path = Path(_to_str(spectra_data[index])).stem
         except (IndexError, UnicodeDecodeError):
             return None
 
@@ -365,23 +371,19 @@ class IdXMLReader(ReaderBase):
         """Get list of string type UserParams attached to each PeptideHit."""
         # Fill the key list with all the keys from the PeptideHit
         # Empty list is required for the Cython wrapper to work correctly
-        keys: list[bytes] = []
+        keys: list[str | bytes] = []
         peptide_hit.getKeys(keys)
 
         return [
-            key.decode()
-            for key in keys
-            if not self._is_float(peptide_hit.getMetaValue(key.decode()))
+            key for key in map(_to_str, keys) if not self._is_float(peptide_hit.getMetaValue(key))
         ]
 
     def _get_rescoring_features(self, peptide_hit: Any) -> list[str]:
         """Get list of rescoring features in UserParams attached to each PeptideHit."""
-        keys: list[bytes] = []
+        keys: list[str | bytes] = []
         peptide_hit.getKeys(keys)
 
-        return [
-            key.decode() for key in keys if self._is_float(peptide_hit.getMetaValue(key.decode()))
-        ]
+        return [key for key in map(_to_str, keys) if self._is_float(peptide_hit.getMetaValue(key))]
 
     @staticmethod
     def _is_float(element: Any) -> bool:
@@ -539,8 +541,8 @@ class IdXMLWriter(WriterBase):
             )
         # Access run name(s) from ProteinIdentification
         spectrum_files = [
-            Path(run.decode()).stem
-            for run in cast(list[bytes], self.protein_ids[0].getMetaValue(SPECTRA_DATA_KEY))
+            Path(_to_str(run)).stem
+            for run in cast(list[str | bytes], self.protein_ids[0].getMetaValue(SPECTRA_DATA_KEY))
         ]
         for peptide_id in self.peptide_ids:
             if len(spectrum_files) > 1:
@@ -579,7 +581,7 @@ class IdXMLWriter(WriterBase):
         # Store the idXML file
         idxml_file = oms.IdXMLFile()  # type: ignore
         filename_str: str = str(self.filename)
-        idxml_file.store(filename_str, self.protein_ids, self.peptide_ids)
+        idxml_file.store(filename_str, self.protein_ids, self.peptide_ids)  # type: ignore[attr-defined]
 
     def _update_peptide_hit(self, peptide_hit: Any, psm: PSM) -> None:
         """Inplace update of PeptideHit with novel predicted features information from PSM."""

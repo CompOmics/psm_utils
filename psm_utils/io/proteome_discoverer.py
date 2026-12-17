@@ -192,7 +192,7 @@ class MSFReader(ReaderBase):
 
         yield from self._session.execute(stmt)
 
-    def _get_modifications(self, is_decoy: bool) -> dict[int, list[tuple[int, int]]]:
+    def _get_modifications(self, is_decoy: bool) -> dict[int, list[tuple[int, str | None]]]:
         """Get amino acid modifications per peptide ID."""
         PeptidesAminoAcidModification = (
             msf.PeptidesAminoAcidModificationsDecoy
@@ -212,13 +212,15 @@ class MSFReader(ReaderBase):
                 == msf.AminoAcidModification.AminoAcidModificationID,
             )
         )
-        modifications_by_peptide: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        modifications_by_peptide: dict[int, list[tuple[int, str | None]]] = defaultdict(list)
         for peptide_id, position, unimod_accession in self._session.execute(stmt):
             modifications_by_peptide[peptide_id].append((position, unimod_accession))
 
         return modifications_by_peptide
 
-    def _get_terminal_modifications(self, is_decoy: bool) -> dict[int, list[tuple[int, int]]]:
+    def _get_terminal_modifications(
+        self, is_decoy: bool
+    ) -> dict[int, list[tuple[int, str | None]]]:
         """Get terminal modifications per peptide ID."""
         PeptidesTerminalModification = (
             msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
@@ -236,7 +238,7 @@ class MSFReader(ReaderBase):
                 == msf.AminoAcidModification.AminoAcidModificationID,
             )
         )
-        terminal_modifications: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        terminal_modifications: dict[int, list[tuple[int, str | None]]] = defaultdict(list)
         for peptide_id, position_type, unimod_accession in self._session.execute(stmt):
             terminal_modifications[peptide_id].append((position_type, unimod_accession))
         return terminal_modifications
@@ -299,8 +301,8 @@ class MSFReader(ReaderBase):
         self,
         sequence: str,
         charge: int,
-        modifications: list[tuple[int, int]],
-        terminal_modifications: list[tuple[int, int]],
+        modifications: list[tuple[int, str | None]],
+        terminal_modifications: list[tuple[int, str | None]],
     ) -> Peptidoform:
         """
         Compile a peptidoform from a sequence, charge, and list of (terminal) modifications.
@@ -356,8 +358,8 @@ class MSFReader(ReaderBase):
     def _parse_entry(
         self,
         entry: Any,  # SQLAlchemy Row[tuple[Peptide|PeptideDecoy, SpectrumHeader, MassPeak, FileInfo]]
-        modifications: list[tuple[int, int]],
-        terminal_modifications: list[tuple[int, int]],
+        modifications: list[tuple[int, str | None]],
+        terminal_modifications: list[tuple[int, str | None]],
         protein_entries: list[str],
         main_score: tuple[float, str],
         secondary_scores: dict[str, float],
@@ -372,9 +374,9 @@ class MSFReader(ReaderBase):
             SQLAlchemy Row object containing joined peptide, spectrum, and file information.
             Accessed by index: entry[0] (Peptide/PeptideDecoy), entry[1] (SpectrumHeader),
             entry[2] (MassPeak), entry[3] (FileInfo).
-        modifications : list[tuple[int, int]]
+        modifications : list[tuple[int, str | None]]
             List of tuples containing (position, UNIMOD accession) for amino acid modifications.
-        terminal_modifications : list[tuple[int, int]]
+        terminal_modifications : list[tuple[int, str | None]]
             List of tuples containing (position_type, UNIMOD accession) for terminal modifications.
         protein_entries : list[str]
             List of protein descriptions associated with this peptide.
