@@ -2,7 +2,7 @@
 
 import pytest
 
-from psm_utils.io.idxml import IdXMLReader, IdXMLWriter
+from psm_utils.io.idxml import IdXMLReader, IdXMLWriter, _to_str
 from psm_utils.io.sage import SageTSVReader
 from psm_utils.peptidoform import Peptidoform
 from psm_utils.psm import PSM
@@ -17,6 +17,15 @@ def _assert_float_equal(a: float | None, b: float | None, tolerance: float = 1e-
     if a is None or b is None:
         assert False, f"One value is None: {a} vs {b}"
     assert abs(a - b) < tolerance, f"Values not equal within tolerance: {a} vs {b}"
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [(b"sp|P12345|PROT", "sp|P12345|PROT"), ("sp|P12345|PROT", "sp|P12345|PROT"), (b"", "")],
+)
+def test__to_str(value, expected):
+    """Convert pyOpenMS bytes (< 3.6) and str (3.6+) values to str."""
+    assert _to_str(value) == expected
 
 
 class TestIdXMLReader:
@@ -45,7 +54,7 @@ class TestIdXMLReader:
             collection=None,
             spectrum=None,
             is_decoy=True,
-            score=1.0099999904632568,
+            score=1.01,
             qvalue=None,
             pep=None,
             precursor_mz=442.29595853189994,
@@ -87,7 +96,9 @@ class TestIdXMLReader:
         psm = reader._parse_psm(
             reader.protein_ids, reader.peptide_ids[0], reader.peptide_ids[0].getHits()[0]
         )
-        assert psm == test_psm
+        # pyOpenMS < 3.6 returns the score as float32 (1.0099999904632568)
+        assert psm.score == pytest.approx(test_psm.score)
+        assert psm.model_copy(update={"score": test_psm.score}) == test_psm
 
     def test__get_run(self):
         expected_output = "HepG2_rep3_small"

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
+- `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
 
 ## [1.5.5] - 2026-06-05
 
