@@ -1,6 +1,7 @@
 import xml.etree.ElementTree as ET
 
 import psm_utils.io.mzid as mzid
+from psm_utils import PSM, PSMList
 
 PEAKS_TEST_FILE = "./tests/test_data/test_peaks.mzid"
 MSGF_TEST_FILE = "./tests/test_data/test_msgf.mzid"
@@ -180,3 +181,36 @@ class TestMzIdentMlReader:
     # TODO 2
     def test_read_file(self):
         pass
+
+
+class TestMzidWriter:
+    def test_write_file_round_trip(self, tmp_path):
+        psm = PSM(
+            peptidoform="PEPM[Oxidation]TIDEK/2",
+            spectrum_id="scan=1",
+            run="run1",
+            score=10.5,
+            qvalue=0.01,
+            pep=0.02,
+            retention_time=123.4,
+            precursor_mz=500.25,
+            protein_list=["P1"],
+            rank=1,
+            metadata={"extra": "yes"},
+        )
+        mzid.MzidWriter(tmp_path / "test.mzid").write_file(PSMList(psm_list=[psm]))
+
+        [read_psm] = mzid.MzidReader(tmp_path / "test.mzid")
+        for attribute in [
+            "peptidoform",
+            "spectrum_id",
+            "score",
+            "qvalue",
+            "pep",
+            "retention_time",
+            "precursor_mz",
+            "protein_list",
+            "rank",
+        ]:
+            assert read_psm[attribute] == psm[attribute]
+        assert read_psm.metadata["extra"] == "yes"

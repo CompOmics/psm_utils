@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
 - `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
 - `io.maxquant`: Fix parsing of modified sequences in which the same label occurs both at the N-terminus and on a residue.
+- `io.mzid`: Fix `AttributeError` when writing mzIdentML files (fixes #154).
 
 ## [1.5.5] - 2026-06-05
 
