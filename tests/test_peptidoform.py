@@ -273,6 +273,24 @@ class TestPeptidoform:
             _ = peptidoform.sequential_composition
 
 
+@pytest.mark.parametrize(
+    ("proforma_sequence", "expected_equivalent"),
+    [
+        ("PEPS[INFO:note]TIDE/2", "PEPSTIDE/2"),
+        ("[INFO:note]-PEPTIDE/2", "PEPTIDE/2"),
+        ("PEPTIDE-[INFO:note]/2", "PEPTIDE/2"),
+        ("PEPS[#g1]T[Phospho#g1]IDE/2", "PEPST[Phospho]IDE/2"),
+        ("PEPK[#XL1]TIDEK[Xlink:DSS#XL1]/2", "PEPKTIDEK[Xlink:DSS]/2"),
+    ],
+)
+def test_tags_without_mass(proforma_sequence, expected_equivalent):
+    """Tags without mass, such as INFO tags and position labels, do not add mass."""
+    peptidoform = Peptidoform(proforma_sequence)
+    equivalent = Peptidoform(expected_equivalent)
+    assert peptidoform.theoretical_mass == pytest.approx(equivalent.theoretical_mass)
+    assert peptidoform.composition == equivalent.composition
+
+
 def test_format_number_as_string():
     """Test format_number_as_string function."""
     test_cases = [
