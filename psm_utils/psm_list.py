@@ -137,7 +137,7 @@ class PSMList(BaseModel):
         else:
             raise TypeError(f"Unsupported indexing type: {type(item)}")
 
-    def __setitem__(self, item, values: Sequence) -> None:
+    def __setitem__(self, item: str, values: Sequence | np.ndarray | pd.Series) -> None:
         """
         Set PSM property values for all PSMs in :py:class:`PSMList`.
 
