@@ -223,6 +223,8 @@ class Peptidoform:
         n_term = mass.Composition({"H": 1})
         if self.properties["n_term"]:
             for tag in self.properties["n_term"]:
+                if not tag.has_mass():
+                    continue
                 try:
                     n_term += tag.composition
                 except (AttributeError, KeyError) as e:
@@ -256,7 +258,8 @@ class Peptidoform:
             # Localized modifications
             if tags:
                 for tag in tags:
-                    tag = cast(proforma.ModificationBase, tag)
+                    if not tag.has_mass():  # e.g., INFO tags and position labels
+                        continue
                     try:
                         position_comp += tag.composition
                     except (AttributeError, KeyError) as e:
@@ -269,6 +272,8 @@ class Peptidoform:
         c_term = mass.Composition({"H": 1, "O": 1})
         if self.properties["c_term"]:
             for tag in self.properties["c_term"]:
+                if not tag.has_mass():
+                    continue
                 try:
                     c_term += tag.composition
                 except (AttributeError, KeyError) as e:
@@ -344,6 +349,8 @@ class Peptidoform:
         n_term = mass.Composition({"H": 1}).mass()
         if self.properties["n_term"]:
             for tag in self.properties["n_term"]:
+                if not tag.has_mass():
+                    continue
                 try:
                     n_term += tag.mass
                 except (AttributeError, KeyError) as e:
@@ -376,7 +383,8 @@ class Peptidoform:
             # Localized modifications
             if tags:
                 for tag in tags:
-                    tag = cast(proforma.ModificationBase, tag)
+                    if not tag.has_mass():  # e.g., INFO tags and position labels
+                        continue
                     try:
                         position_mass += tag.mass
                     except (AttributeError, KeyError) as e:
@@ -389,6 +397,8 @@ class Peptidoform:
         c_term = mass.Composition({"H": 1, "O": 1}).mass()
         if self.properties["c_term"]:
             for tag in self.properties["c_term"]:
+                if not tag.has_mass():
+                    continue
                 try:
                     c_term += tag.mass
                 except (AttributeError, KeyError) as e:
@@ -621,10 +631,10 @@ class Peptidoform:
 class PeptidoformProperties(TypedDict):
     """Property items of a :py:class:`Peptidoform`."""
 
-    n_term: list[proforma.ModificationBase] | None
-    c_term: list[proforma.ModificationBase] | None
-    unlocalized_modifications: list[proforma.ModificationBase]
-    labile_modifications: list[proforma.ModificationBase]
+    n_term: list[TagBase] | None
+    c_term: list[TagBase] | None
+    unlocalized_modifications: list[TagBase]
+    labile_modifications: list[TagBase]
     fixed_modifications: list[proforma.ModificationRule]
     charge_state: proforma.ChargeState
     isotopes: list[proforma.StableIsotope]
