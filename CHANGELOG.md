@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Allow pyteomics 5 (`pyteomics >= 4, < 6, != 5.0.0`). pyteomics 5.0.1 fixed the parsing of modification names that are in neither UNIMOD nor PSI-MOD (#151). 5.0.0 stays excluded.
 - Require psims 1.4 or newer. pyteomics 5.0.2 needs it to resolve ProForma modifications, but only declares it as an optional extra. With older psims, unresolvable modification names raised an `ImportError` instead of a `ModificationException`.
+- Drop support for Python 3.10, which reached end of life in October 2026. Python 3.11 or newer is now required. Python 3.14 and 3.15 are now tested.
 
 ### Fixed
 

@@ -176,7 +176,7 @@ class IdXMLReader(ReaderBase):
         idxml_file = oms.IdXMLFile()  # type: ignore
         # Ensure filename is a string, not a Path object
         filename_str: str = str(self.filename)
-        idxml_file.load(filename_str, protein_ids, peptide_ids)
+        idxml_file.load(filename_str, protein_ids, peptide_ids)  # type: ignore[attr-defined]
 
         if len(protein_ids) == 0:
             raise IdXMLReaderEmptyListException(
@@ -581,7 +581,7 @@ class IdXMLWriter(WriterBase):
         # Store the idXML file
         idxml_file = oms.IdXMLFile()  # type: ignore
         filename_str: str = str(self.filename)
-        idxml_file.store(filename_str, self.protein_ids, self.peptide_ids)
+        idxml_file.store(filename_str, self.protein_ids, self.peptide_ids)  # type: ignore[attr-defined]
 
     def _update_peptide_hit(self, peptide_hit: Any, psm: PSM) -> None:
         """Inplace update of PeptideHit with novel predicted features information from PSM."""
