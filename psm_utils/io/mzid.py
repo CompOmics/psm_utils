@@ -652,7 +652,7 @@ class MzidWriter(WriterBase):
 
     @staticmethod
     def _transform_spectrum_identification_item(
-        candidate_psm: dict[str, Any],
+        candidate_psm: PSM,
     ) -> list[dict[str, Any]]:
         """Create SpectrumIdentificationItem for each candidate PSM."""
         peptide = candidate_psm["peptidoform"].proforma
@@ -691,7 +691,7 @@ class MzidWriter(WriterBase):
         return items
 
     def _transform_spectrum_identification_result(
-        self, spec_id: str, identified_psms: list[dict[str, Any]], spectra_data_id: int
+        self, spec_id: str, identified_psms: list[PSM], spectra_data_id: int
     ) -> dict[str, Any]:
         """Create mzid SpectrumIdentificationResult object for spectrum PSMs."""
         spectrum_id_result = {
