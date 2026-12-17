@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Allow pyteomics 5 (`pyteomics >= 4, < 6, != 5.0.0`). pyteomics 5.0.1 fixed the parsing of modification names that are in neither UNIMOD nor PSI-MOD (#151). 5.0.0 stays excluded.
+- Require psims 1.4 or newer. pyteomics 5.0.2 needs it to resolve ProForma modifications, but only declares it as an optional extra. With older psims, unresolvable modification names raised an `ImportError` instead of a `ModificationException`.
+
 ### Fixed
 
+- `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
 - `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
 
 ## [1.5.5] - 2026-06-05

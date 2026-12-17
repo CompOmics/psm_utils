@@ -24,10 +24,10 @@ dependencies = [
     "lxml >= 4, < 7",
     "numpy >= 1.23, < 3",
     "pandas >= 1.5, < 4",
-    "psims >= 1, < 2",
+    "psims >= 1.4, < 2",
     "pyarrow >= 11",
     "pydantic >= 2, < 3",
-    "pyteomics >= 4, < 5",
+    "pyteomics >= 4, < 6, != 5.0.0",
     "rich >= 12, < 16",
     "sqlalchemy >= 2, < 3",
 ]
