@@ -275,7 +275,12 @@ class MzidReader(ReaderBase):
         if self._rt_key and self._rt_key in sii:
             rt = float(sii[self._rt_key])
 
-        metadata = {col: str(sii[col]) for col in sii.keys() if col not in self._non_metadata_keys}
+        # Value-less cvParams (e.g., "collision-induced dissociation") are flags: present = "true"
+        metadata = {
+            col: str(sii[col]) if sii[col] != "" else "true"
+            for col in sii.keys()
+            if col not in self._non_metadata_keys
+        }
 
         # Prefer spectrum title (identical to titles in MGF), fall back to spectrumID
         if spectrum_title:

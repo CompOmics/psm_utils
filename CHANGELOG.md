@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
 - `io.maxquant`: Fix parsing of modified sequences in which the same label occurs both at the N-terminus and on a residue.
 - `io.mzid`: Fix `AttributeError` when writing mzIdentML files (fixes #154).
+- `io.mzid`: Store cvParams without value, such as `collision-induced dissociation`, as `"true"` in `PSM.metadata`, instead of an empty string that was indistinguishable from an absent param (fixes #153).
 
 ## [1.5.5] - 2026-06-05
 

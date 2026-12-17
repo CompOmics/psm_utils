@@ -182,6 +182,11 @@ class TestMzIdentMlReader:
     def test_read_file(self):
         pass
 
+    def test_valueless_params_as_true(self):
+        # MS-GF+ writes the activation method as a cvParam without value
+        psm = next(iter(mzid.MzidReader(MSGF_TEST_FILE)))
+        assert psm.metadata["collision-induced dissociation"] == "true"
+
 
 class TestMzidWriter:
     def test_write_file_round_trip(self, tmp_path):
