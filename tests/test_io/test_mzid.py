@@ -1,5 +1,7 @@
 import xml.etree.ElementTree as ET
 
+from lxml import etree
+
 import psm_utils.io.mzid as mzid
 from psm_utils import PSM, PSMList
 
@@ -186,6 +188,46 @@ class TestMzIdentMlReader:
         # MS-GF+ writes the activation method as a cvParam without value
         psm = next(iter(mzid.MzidReader(MSGF_TEST_FILE)))
         assert psm.metadata["collision-induced dissociation"] == "true"
+
+
+class TestMzidQuickReader:
+    def test_read_file_same_as_mzid_reader(self):
+        def _numeric(metadata):
+            # Number formatting in MzidReader metadata depends on the pyteomics version
+            values = {}
+            for key, value in metadata.items():
+                try:
+                    values[key] = float(value)
+                except ValueError:
+                    values[key] = value
+            return values
+
+        expected = list(mzid.MzidReader(MSGF_TEST_FILE))
+        psms = list(mzid.MzidQuickReader(MSGF_TEST_FILE))
+        assert len(psms) == len(expected)
+        for psm, expected_psm in zip(psms, expected):
+            assert _numeric(psm.metadata) == _numeric(expected_psm.metadata)
+            assert psm.model_copy(update={"metadata": {}}) == expected_psm.model_copy(
+                update={"metadata": {}}
+            )
+
+    def test_read_file_without_results(self):
+        assert list(mzid.MzidQuickReader(PEAKS_TEST_FILE)) == []
+
+    def test_parse_modification_skips_neutral_loss(self):
+        # Mascot writes the neutral loss as an additional cvParam of the modification
+        modification = etree.fromstring(
+            '<Modification location="2" monoisotopicMassDelta="15.994915">'
+            '<cvParam accession="UNIMOD:35" name="Oxidation" cvRef="UNIMOD"/>'
+            '<cvParam accession="MS:1001524" name="fragment neutral loss" cvRef="PSI-MS"'
+            ' value="0" unitAccession="UO:0000221" unitName="dalton" unitCvRef="UO"/>'
+            "</Modification>"
+        )
+        assert mzid.MzidQuickReader._parse_modification(modification) == (
+            "2",
+            15.994915,
+            "Oxidation",
+        )
 
 
 class TestMzidWriter:

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `io.mzid`: Add `MzidQuickReader` (filetype `mzid_quick`), a faster mzIdentML reader that parses the file directly with lxml instead of through pyteomics. Reading is about 7–17 times faster than with `MzidReader`, with the same PSMs. Number formatting in `PSM.metadata` can differ, for instance `1` instead of `1.0`.
+
 ### Changed
 
 - Allow pyteomics 5 (`pyteomics >= 4, < 6, != 5.0.0`). pyteomics 5.0.1 fixed the parsing of modification names that are in neither UNIMOD nor PSI-MOD (#151). 5.0.0 stays excluded.

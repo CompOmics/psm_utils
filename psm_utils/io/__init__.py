@@ -110,7 +110,7 @@ FILETYPES: dict[str, FileType] = {
         "extension": ".mzid",
         "filename_pattern": r"^.*\.(?:(?:mzidentml)|(?:mzid))$",
     },
-    "mzid-quick": {
+    "mzid_quick": {
         "reader": mzid.MzidQuickReader,
         "writer": mzid.MzidWriter,
         "extension": ".mzid",

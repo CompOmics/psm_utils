@@ -414,9 +414,9 @@ class MzidReader(ReaderBase):
 
 class MzidQuickReader(ReaderBase):
     """
-    Reader for HUPO-PSI mzIdentML format PSM files.
+    Fast reader for HUPO-PSI mzIdentML format PSM files.
 
-    This version uses a quick parsing approach using pyteomics.
+    Parses the file directly with lxml in a single streaming pass, instead of through pyteomics.
     """
 
     def __init__(
@@ -436,10 +436,6 @@ class MzidQuickReader(ReaderBase):
             inferred from the file if one of the child parameters of ``MS:1001143`` is present.
         **kwargs
             Additional keyword arguments passed to parent class.
-
-        Examples
-        --------
-        MzidQuickReader supports iteration like MzidReader (TODO: add these here...)
 
         Notes
         -----
@@ -602,7 +598,8 @@ class MzidQuickReader(ReaderBase):
             if event == "start":
                 tag = item.tag.rpartition("}")[2]
 
-                if tag == "cvParam":
+                # Skip neutral losses (e.g., in Mascot), which are not the modification itself
+                if tag == "cvParam" and item.get("accession") != "MS:1001524":
                     name = cast(str | None, item.get("name"))
             else:
                 item.clear()
@@ -735,9 +732,12 @@ class MzidQuickReader(ReaderBase):
                 param_val = ""
             else:
                 try:
-                    param_val = float(raw_val)
+                    param_val = int(raw_val)
                 except ValueError:
-                    param_val = str(raw_val)
+                    try:
+                        param_val = float(raw_val)
+                    except ValueError:
+                        param_val = str(raw_val)
 
         return param_name, param_val
 
@@ -840,7 +840,12 @@ class MzidQuickReader(ReaderBase):
         if self._rt_key and self._rt_key in sii:
             rt = cast(float, sii[self._rt_key])
 
-        metadata = {col: str(sii[col]) for col in sii.keys() if col not in self._non_metadata_keys}
+        # Value-less cvParams (e.g., "collision-induced dissociation") are flags: present = "true"
+        metadata = {
+            col: str(sii[col]) if sii[col] != "" else "true"
+            for col in sii.keys()
+            if col not in self._non_metadata_keys
+        }
 
         # Prefer spectrum title (identical to titles in MGF), fall back to spectrumID
         if spectrum_title:
