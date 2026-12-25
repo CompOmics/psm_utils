@@ -215,6 +215,7 @@ class PSMList(BaseModel):
         rank_array = np.asarray(self["rank"])
         if None in rank_array:
             self.set_ranks(*args, **kwargs)
+            rank_array = np.asarray(self["rank"])
         return PSMList(psm_list=[self.psm_list[i] for i in np.flatnonzero(rank_array == 1)])
 
     def find_decoys(self, decoy_pattern: str) -> None:
