@@ -139,3 +139,22 @@ class TestPSMList:
         psm_list["collection"] = [None, None, None, None]
         psm_list.set_ranks(lower_score_better=True)
         np.testing.assert_equal(psm_list["rank"], np.array([1, 2, 2, 1]))
+
+    def test_get_rank1_psms(self):
+        psm_list = PSMList(
+            psm_list=[
+                PSM(peptidoform=Peptidoform("ACDE/2"), spectrum_id=1, score=3.3),
+                PSM(peptidoform=Peptidoform("ACDF/2"), spectrum_id=1, score=12.0),
+                PSM(peptidoform=Peptidoform("ACDG/2"), spectrum_id=2, score=12.2),
+            ]
+        )
+        assert list(psm_list["rank"]) == [None, None, None]
+
+        # Ranks are not set yet, so they are computed on the first call
+        rank1 = psm_list.get_rank1_psms()
+        assert [psm.peptidoform.proforma for psm in rank1] == ["ACDF/2", "ACDG/2"]
+        assert list(psm_list["rank"]) == [2, 1, 1]
+
+        # Same result when the ranks are already there
+        rank1 = psm_list.get_rank1_psms()
+        assert [psm.peptidoform.proforma for psm in rank1] == ["ACDF/2", "ACDG/2"]
