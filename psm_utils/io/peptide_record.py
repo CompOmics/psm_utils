@@ -197,8 +197,9 @@ class PeptideRecordReader(ReaderBase):
             peptidoform=proforma,
             spectrum_id=entry.spec_id,
             is_decoy=is_decoy,
-            retention_time=entry.observed_retention_time,
-            score=entry.score,
+            # Fields of optional columns without a value are read as empty strings
+            retention_time=entry.observed_retention_time or None,
+            score=entry.score or None,
             source="PeptideRecord",
             provenance_data={"peprec_filename": str(filename)},
         )

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `io.fragpipe`: Pass the charge to pyteomics as a number. pyteomics 5 raised a `TypeError` on the string from the PSM table.
 - `io.idxml`: Support pyOpenMS 3.6, which returns strings where earlier versions returned bytes. Older pyOpenMS versions keep working.
 - `io.maxquant`: Fix parsing of modified sequences in which the same label occurs both at the N-terminus and on a residue.
+- `io.peptide_record`: Read missing retention times and scores as `None`. Files with PSMs without a retention time or score, including files written by `PeptideRecordWriter`, raised a `ValidationError`.
 - `io.mzid`: Fix `AttributeError` when writing mzIdentML files (fixes #154).
 - `io.mzid`: Store cvParams without value, such as `collision-induced dissociation`, as `"true"` in `PSM.metadata`, instead of an empty string that was indistinguishable from an absent param (fixes #153).
 - `Peptidoform`: Ignore tags without mass, such as `INFO` tags and position labels (e.g., `#g1`), when calculating the theoretical mass and composition, instead of raising a `ModificationException`. Also correct the type annotations of the terminal, labile, and unlocalized modification properties, which can also hold mass modifications (fixes #137).
