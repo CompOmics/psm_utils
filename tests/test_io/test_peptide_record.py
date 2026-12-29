@@ -5,9 +5,13 @@ import pytest
 from psm_utils.io.peptide_record import (
     InvalidPeprecError,
     InvalidPeprecModificationError,
+    PeptideRecordReader,
+    PeptideRecordWriter,
     _analyze_peprec_file,
     peprec_to_proforma,
 )
+from psm_utils.psm import PSM
+from psm_utils.psm_list import PSMList
 
 
 class TestPeprecFileAnalysis:
@@ -74,3 +78,21 @@ class TestPeptideRecordReader:
     # TODO!!!
     def test_read_file(self):
         pass
+
+    def test_read_file_without_optional_values(self, tmp_path):
+        """Read back a file with PSMs that lack a retention time, score, charge, or label."""
+        psm_list = PSMList(
+            psm_list=[
+                PSM(peptidoform="ACDEK/2", spectrum_id="1", retention_time=0.0, score=0.0),
+                PSM(peptidoform="ACDEK", spectrum_id="2"),
+            ]
+        )
+        filename = tmp_path / "test.peprec"
+        with PeptideRecordWriter(filename) as writer:
+            writer.write_file(psm_list)
+
+        psms = PeptideRecordReader(filename).read_file()
+        assert [psm.retention_time for psm in psms] == [0.0, None]
+        assert [psm.score for psm in psms] == [0.0, None]
+        assert [psm.get_precursor_charge() for psm in psms] == [2, None]
+        assert [psm.is_decoy for psm in psms] == [None, None]
